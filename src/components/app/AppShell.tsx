@@ -26,6 +26,8 @@ import {
   Sun,
   TrendingUp,
   Utensils,
+  Volume2,
+  VolumeX,
   WifiOff,
   X,
 } from "lucide-react";
@@ -88,7 +90,7 @@ export function AppShell({
   children,
 }: AppShellProps) {
   const router = useRouter();
-  const { theme, setTheme, isOnline, pendingSyncCount } = useFitQuest();
+  const { theme, setTheme, soundEnabled, setSoundEnabled, isOnline, pendingSyncCount } = useFitQuest();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -364,6 +366,17 @@ export function AppShell({
                 </div>
               )}
             </div>
+
+            {/* Sound Toggle */}
+            <button
+              type="button"
+              onClick={() => setSoundEnabled(!soundEnabled)}
+              className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-2 text-[var(--muted)] hover:text-[var(--text)]"
+              aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}
+              title={soundEnabled ? "Sound Effects: On" : "Sound Effects: Off"}
+            >
+              {soundEnabled ? <Volume2 className="h-4 w-4 text-[#B6F536]" /> : <VolumeX className="h-4 w-4" />}
+            </button>
 
             {/* Theme Selector */}
             <button

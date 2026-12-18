@@ -17,6 +17,7 @@ import {
   VolumeX,
 } from "lucide-react";
 import { useFitQuest } from "@/components/providers/FitQuestProvider";
+import { soundFX } from "@/lib/sound";
 import { WORKOUT_TEMPLATES, SEED_EXERCISES } from "@/lib/seed-data";
 
 const MuscleAnatomyViewer = dynamic(
@@ -164,10 +165,14 @@ export function WorkoutsView({
     if (!activeSessionId || paused) return;
     const id = setInterval(() => {
       setElapsedSec((s) => s + 1);
-      setRestSec((r) => (r > 0 ? r - 1 : 0));
+      setRestSec((r) => {
+        if (r > 1 && r <= 4 && soundOn) soundFX.timerTick();
+        if (r === 1 && soundOn) soundFX.timerDone();
+        return r > 0 ? r - 1 : 0;
+      });
     }, 1000);
     return () => clearInterval(id);
-  }, [activeSessionId, paused]);
+  }, [activeSessionId, paused, soundOn]);
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -267,8 +272,13 @@ export function WorkoutsView({
     ]);
 
     setRestSec(ex.restSeconds || 90);
-    if (isPr) notify(`New Personal Record on ${ex.name}! (+50 XP)`, "violet");
-    else notify(`Set ${setNumber} logged • Rest timer started`, "lime");
+    if (isPr) {
+      soundFX.personalRecord();
+      notify(`New Personal Record on ${ex.name}! (+50 XP)`, "violet");
+    } else {
+      soundFX.setComplete();
+      notify(`Set ${setNumber} logged • Rest timer started`, "lime");
+    }
   };
 
   const finishWorkout = async () => {
@@ -843,6 +853,7 @@ export function WorkoutsView({
                   <MuscleAnatomyViewer
                     targetMuscle={activeEx.muscleGroup}
                     animationKey={activeEx.animationKey}
+                    exerciseName={activeEx.name}
                     reducedMotion={reducedMotion}
                   />
                 )}

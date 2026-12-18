@@ -9,3 +9,6 @@ prisma/dev.db-journal
 uploads/
 *.tsbuildinfo
 next-env.d.ts
+
+.vercel
+.env*

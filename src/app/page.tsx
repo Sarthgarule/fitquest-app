@@ -309,6 +309,8 @@ export default function LandingPage() {
                 targetMuscle={activeEx.muscleGroup}
                 secondaryMuscles={activeEx.secondaryMuscles}
                 animationKey={activeEx.animationKey}
+                exerciseName={activeEx.name}
+                equipmentName={activeEx.equipment}
                 reducedMotion={reducedMotion}
               />
             </div>

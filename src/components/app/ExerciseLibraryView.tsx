@@ -201,6 +201,8 @@ export function ExerciseLibraryView({
                 targetMuscle={selected.muscleGroup}
                 secondaryMuscles={selected.secondaryMuscles}
                 animationKey={selected.animationKey}
+                exerciseName={selected.name}
+                equipmentName={selected.equipment}
                 onSelectMuscle={(m) => setMuscleFilter(m)}
                 reducedMotion={reducedMotion}
               />

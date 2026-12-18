@@ -2,6 +2,7 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import confetti from "canvas-confetti";
+import { soundFX } from "@/lib/sound";
 
 interface ToastMsg {
   id: string;
@@ -18,6 +19,8 @@ interface FitQuestContextValue {
   setHighContrast: (v: boolean) => void;
   largeText: boolean;
   setLargeText: (v: boolean) => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (v: boolean) => void;
   isOnline: boolean;
   pendingSyncCount: number;
   queueOfflineAction: (url: string, method: string, body: unknown) => void;
@@ -32,6 +35,7 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
   const [largeText, setLargeText] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
   const [isOnline, setIsOnline] = useState(true);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [toasts, setToasts] = useState<ToastMsg[]>([]);
@@ -42,6 +46,21 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
     setReducedMotion(localStorage.getItem("fq_reduced_motion") === "true");
     setHighContrast(localStorage.getItem("fq_high_contrast") === "true");
     setLargeText(localStorage.getItem("fq_large_text") === "true");
+    const savedSound = localStorage.getItem("fq_sound_enabled");
+    if (savedSound !== null) {
+      const enabled = savedSound === "true";
+      setSoundEnabled(enabled);
+      soundFX.enabled = enabled;
+    }
+
+    const handleGlobalClick = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (target.closest("button, a, [role='button'], select, input[type='checkbox'], label")) {
+        soundFX.click();
+      }
+    };
+    window.addEventListener("pointerdown", handleGlobalClick, { passive: true });
 
     const syncQueue = JSON.parse(localStorage.getItem("fq_offline_queue") || "[]");
     setPendingSyncCount(syncQueue.length);
@@ -74,10 +93,16 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
     return () => {
+      window.removeEventListener("pointerdown", handleGlobalClick);
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
   }, []);
+
+  useEffect(() => {
+    soundFX.enabled = soundEnabled;
+    localStorage.setItem("fq_sound_enabled", String(soundEnabled));
+  }, [soundEnabled]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -91,6 +116,10 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
   }, [theme, reducedMotion, highContrast, largeText]);
 
   const notify = useCallback((title: string, tone: "lime" | "cyan" | "violet" | "error" = "lime") => {
+    if (tone === "error") soundFX.error();
+    else if (tone === "cyan") soundFX.softPop();
+    else soundFX.success();
+
     const id = `${Date.now()}-${Math.random()}`;
     setToasts((prev) => [...prev, { id, title, tone }]);
     setTimeout(() => {
@@ -100,6 +129,7 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
 
   const celebrateLevelUp = useCallback(
     (rank: string) => {
+      soundFX.levelUp();
       if (!reducedMotion) {
         confetti({
           particleCount: 80,
@@ -131,6 +161,8 @@ export function FitQuestProvider({ children }: { children: React.ReactNode }) {
         setHighContrast,
         largeText,
         setLargeText,
+        soundEnabled,
+        setSoundEnabled,
         isOnline,
         pendingSyncCount,
         queueOfflineAction,
