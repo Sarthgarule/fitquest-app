@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Heart, Plus, Search } from "lucide-react";
+import { Eye, Heart, Plus, Search } from "lucide-react";
 import { useFitQuest } from "@/components/providers/FitQuestProvider";
 import { SEED_EXERCISES } from "@/lib/seed-data";
 
-const MuscleAnatomyViewer = dynamic(
-  () => import("@/components/three/MuscleAnatomyViewer").then((m) => m.MuscleAnatomyViewer),
+const Exercise3DViewer = dynamic(
+  () => import("@/components/three/Exercise3DViewer").then((m) => m.Exercise3DViewer),
   { ssr: false }
 );
 
@@ -169,25 +169,43 @@ export function ExerciseLibraryView({
               >
                 <div>
                   <div className="font-bold text-sm">{ex.name}</div>
-                  <div className="mt-0.5 text-xs text-[var(--muted)] capitalize">
-                    {ex.muscleGroup.replace("_", " ")} • {ex.equipment} • {ex.difficulty}
+                  <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                    <span className="rounded bg-[#FF5722]/15 px-1.5 py-0.5 font-semibold text-[#FF7A50] capitalize">
+                      {ex.muscleGroup.replace("_", " ")}
+                    </span>
+                    <span className="rounded border border-[var(--border)] px-1.5 py-0.5 text-[var(--muted)] capitalize">
+                      {ex.difficulty}
+                    </span>
+                    <span className="text-[var(--muted)]">{ex.equipment}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    toggleFavorite(ex);
-                  }}
-                  aria-label="Toggle favorite"
-                  className="rounded-lg p-1.5 hover:bg-[var(--bg)]"
-                >
-                  <Heart
-                    className={`h-4 w-4 ${
-                      ex.isFavorite ? "fill-[#B6F536] text-[#B6F536]" : "text-[var(--muted)]"
-                    }`}
-                  />
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelected(ex);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-[11px] font-semibold text-[#36D9F5] hover:border-[#36D9F5]"
+                  >
+                    <Eye className="h-3 w-3" /> 3D
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleFavorite(ex);
+                    }}
+                    aria-label="Toggle favorite"
+                    className="rounded-lg p-1.5 hover:bg-[var(--bg)]"
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${
+                        ex.isFavorite ? "fill-[#B6F536] text-[#B6F536]" : "text-[var(--muted)]"
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
             ))
           )}
@@ -197,7 +215,8 @@ export function ExerciseLibraryView({
         <div className="space-y-4 lg:col-span-7">
           {selected && (
             <>
-              <MuscleAnatomyViewer
+              <Exercise3DViewer
+                slug={selected.slug}
                 targetMuscle={selected.muscleGroup}
                 secondaryMuscles={selected.secondaryMuscles}
                 animationKey={selected.animationKey}

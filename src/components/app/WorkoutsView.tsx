@@ -20,8 +20,8 @@ import { useFitQuest } from "@/components/providers/FitQuestProvider";
 import { soundFX } from "@/lib/sound";
 import { WORKOUT_TEMPLATES, SEED_EXERCISES } from "@/lib/seed-data";
 
-const MuscleAnatomyViewer = dynamic(
-  () => import("@/components/three/MuscleAnatomyViewer").then((m) => m.MuscleAnatomyViewer),
+const Exercise3DViewer = dynamic(
+  () => import("@/components/three/Exercise3DViewer").then((m) => m.Exercise3DViewer),
   { ssr: false }
 );
 
@@ -434,6 +434,13 @@ export function WorkoutsView({
   };
 
   const activeEx = liveExercises[currentExIdx];
+  const activeExMeta = activeEx
+    ? SEED_EXERCISES.find(
+        (s) =>
+          s.slug === activeEx.id ||
+          s.name.toLowerCase() === activeEx.name.toLowerCase()
+      )
+    : undefined;
 
   return (
     <div className="space-y-5">
@@ -848,14 +855,37 @@ export function WorkoutsView({
               </div>
 
               {/* Right: Live 3D Form Demonstration */}
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 space-y-3">
                 {activeEx && (
-                  <MuscleAnatomyViewer
-                    targetMuscle={activeEx.muscleGroup}
-                    animationKey={activeEx.animationKey}
-                    exerciseName={activeEx.name}
-                    reducedMotion={reducedMotion}
-                  />
+                  <>
+                    <Exercise3DViewer
+                      slug={activeExMeta?.slug}
+                      targetMuscle={activeEx.muscleGroup}
+                      secondaryMuscles={activeExMeta?.secondaryMuscles}
+                      animationKey={activeEx.animationKey}
+                      exerciseName={activeEx.name}
+                      equipmentName={activeExMeta?.equipment}
+                      reducedMotion={reducedMotion}
+                    />
+                    <div className="fq-card p-4 text-xs space-y-2">
+                      <div className="font-bold text-[#36D9F5]">Form &amp; Breathing Guidance</div>
+                      <p className="text-[var(--muted)]">
+                        {activeExMeta?.breathing ??
+                          "Breathe steadily: exhale during exertion, inhale on the controlled return."}
+                      </p>
+                      {activeExMeta?.instructions?.[0] && (
+                        <p className="text-[var(--text)]">• {activeExMeta.instructions[0]}</p>
+                      )}
+                      {liveExercises[currentExIdx + 1] && (
+                        <div className="pt-1 border-t border-[var(--border)] text-[11px] text-[var(--muted)]">
+                          Next up:{" "}
+                          <span className="font-semibold text-[#B6F536]">
+                            {liveExercises[currentExIdx + 1].name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
             </div>

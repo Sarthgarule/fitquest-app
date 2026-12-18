@@ -306,6 +306,7 @@ export default function LandingPage() {
 
             <div className="lg:col-span-7">
               <MuscleAnatomyViewer
+                slug={activeEx.slug}
                 targetMuscle={activeEx.muscleGroup}
                 secondaryMuscles={activeEx.secondaryMuscles}
                 animationKey={activeEx.animationKey}
