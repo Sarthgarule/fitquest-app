@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #0B0F14;
+  --card: #151B23;
+  --border: #263140;
+  --primary: #B6F536;
+  --cyan: #36D9F5;
+  --violet: #A779FF;
+  --text: #F4F7FB;
+  --muted: #94A3B8;
+}
+
+html.light {
+  --bg: #F4F7FB;
+  --card: #FFFFFF;
+  --border: #D8E0EB;
+  --primary: #65A30D;
+  --cyan: #0284C7;
+  --violet: #7C3AED;
+  --text: #0F172A;
+  --muted: #475569;
+}
+
+html.high-contrast {
+  --border: #64748B;
+}
+
+html.large-text {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.fq-card {
+  background-color: color-mix(in srgb, var(--card) 92%, transparent);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(12px);
+}
+
+.fq-glow-primary {
+  box-shadow: 0 0 28px -8px rgba(182, 245, 54, 0.35);
+}
+
+.fq-glow-cyan {
+  box-shadow: 0 0 28px -8px rgba(54, 217, 245, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
